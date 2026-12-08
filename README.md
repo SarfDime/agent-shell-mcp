@@ -2,6 +2,8 @@
 
 `agent-shell-mcp` is the npm package for the `agent-shell` Linux MCP server. It exposes two command tools through an authenticated tunnel. It has been tested only on Fedora; other distributions may work if they provide the required Linux sandbox and systemd user-session features, but are not yet tested.
 
+Publishing a GitHub Release publishes `agent-shell-mcp` to npm and a scoped copy, `@sarfdime/agent-shell-mcp`, to GitHub Packages. npm is the recommended registry; GitHub Packages requires authentication, even for public packages.
+
 - `run` executes `bash -c` as the current user inside a bubblewrap sandbox.
 - `run_sudo` runs a host-root command only after a person approves it in the server terminal.
 

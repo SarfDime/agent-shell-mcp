@@ -7,6 +7,7 @@ on:
 permissions:
   contents: read
   id-token: write
+  packages: write
 
 jobs:
   publish:
@@ -39,4 +40,33 @@ jobs:
             process.exit(1);
           }
           NODE
-      - run: npm publish
+      - name: Publish to npm
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version="${RELEASE_TAG#v}"
+          if npm view "agent-shell-mcp@${version}" version > /dev/null 2>&1; then
+            echo "agent-shell-mcp@${version} is already on npm; skipping."
+            exit 0
+          fi
+          npm publish
+      - name: Publish to GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_CONFIG_USERCONFIG: ${{ runner.temp }}/github-packages.npmrc
+          GPR_NAME: "@sarfdime/agent-shell-mcp"
+          GPR_REGISTRY: https://npm.pkg.github.com
+        run: |
+          printf '%s\n' \
+            '@sarfdime:registry=https://npm.pkg.github.com' \
+            '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' \
+            > "$NPM_CONFIG_USERCONFIG"
+
+          version="${GITHUB_REF_NAME#v}"
+          if npm view "${GPR_NAME}@${version}" version --registry "$GPR_REGISTRY" > /dev/null 2>&1; then
+            echo "${GPR_NAME}@${version} is already on GitHub Packages; skipping."
+            exit 0
+          fi
+
+          npm pkg set name="$GPR_NAME" publishConfig.registry="$GPR_REGISTRY"
+          npm publish --ignore-scripts
