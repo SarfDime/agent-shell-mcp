@@ -1,0 +1,50 @@
+{
+  "name": "agent-shell-mcp",
+  "version": "0.1.0",
+  "description": "Authenticated MCP shell access to a Linux host through a tunnel",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SarfDime/agent-shell-mcp.git"
+  },
+  "homepage": "https://github.com/SarfDime/agent-shell-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/SarfDime/agent-shell-mcp/issues"
+  },
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "shell",
+    "sandbox",
+    "bubblewrap",
+    "tunnel"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.14.0",
+  "bin": {
+    "agent-shell": "dist/src/cli.js"
+  },
+  "files": [
+    "dist/src"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "check": "biome check . && tsc --noEmit",
+    "test": "pnpm build && node --test dist/test/*.test.js",
+    "prepack": "pnpm build",
+    "start": "node dist/src/cli.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/node": "2.1.2",
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2"
+  }
+}
